@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>COSMOS - Space Dashboard</title>
+    <link rel="icon" href="./images/favicon.png" />
+    <script>
+      window.FontAwesomeConfig = { autoReplaceSvg: "nest" };
+    </script>
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    ></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./css/style.css" />
+  </head>
+
+  <body>
+    <!-- ===================== SIDEBAR ===================== -->
+    <div id="sidebar-overlay" class="sidebar-overlay hidden"></div>
+
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar__brand">
+        <div class="logo"><i class="fas fa-rocket"></i></div>
+        <div>
+          <h1 class="brand-title gradient-text">COSMOS</h1>
+          <p class="brand-sub">Space Dashboard</p>
+        </div>
+      </div>
+
+      <nav class="sidebar__nav">
+        <a href="#" data-section="today-in-space" class="nav-link active">
+          <i class="fas fa-image"></i><span>Today in Space</span>
+        </a>
+        <a href="#" data-section="launches" class="nav-link">
+          <i class="fas fa-rocket"></i><span>Launches</span>
+        </a>
+        <a href="#" data-section="planets" class="nav-link">
+          <i class="fas fa-globe"></i><span>Planets</span>
+        </a>
+      </nav>
+
+      <div class="sidebar__footer">
+        <div class="user-card">
+          <div class="user-card__avatar"><i class="fas fa-user"></i></div>
+          <div class="user-card__info">
+            <p class="user-card__name">Space Explorer</p>
+            <p class="user-card__mail">explorer@cosmos.space</p>
+          </div>
+          <i class="fas fa-ellipsis-v muted"></i>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ===================== HEADER ===================== -->
+    <header id="header" class="header">
+      <div class="header__inner">
+        <div class="header__left">
+          <button id="sidebar-toggle" class="menu-btn" aria-label="Toggle menu">
+            <i class="fas fa-bars"></i>
+          </button>
+          <div>
+            <h2 class="header__title">Space Explorer Dashboard</h2>
+            <p class="header__subtitle">Real-time space data from NASA &amp; SpaceDevs</p>
+          </div>
+        </div>
+
+        <div class="status-pill">
+          <div class="status-pill__item live">
+            <span class="dot-live"></span>
+            <span class="label-long">Live Data</span>
+          </div>
+          <span class="status-pill__divider"></span>
+          <div class="status-pill__item">
+            <i class="fas fa-globe text-blue"></i>
+            <span class="label-long">8 Planets</span>
+            <span class="label-short">8</span>
+          </div>
+          <span class="status-pill__divider"></span>
+          <div class="status-pill__item">
+            <i class="fas fa-rocket text-purple"></i>
+            <span id="launches-count" class="label-long">— Launches</span>
+            <span id="launches-count-mobile" class="label-short">—</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===================== MAIN ===================== -->
+    <main class="main">
+      <!-- ---------- 1) TODAY IN SPACE ---------- -->
+      <section id="today-in-space" data-section="today-in-space" class="app-section">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Today in Space</h2>
+              <p id="apod-date" class="section-sub">Astronomy Picture of the Day</p>
+            </div>
+            <div class="controls">
+              <label for="apod-date-input" class="date-input-wrapper">
+                <input type="date" id="apod-date-input" class="custom-date-input" min="1995-06-16" />
+                <span id="apod-date-label">Pick a date</span>
+              </label>
+              <button id="load-date-btn" class="btn btn--primary">
+                <i class="fas fa-search"></i><span>Load</span>
+              </button>
+              <button id="today-apod-btn" class="btn btn--dark">Today</button>
+            </div>
+          </div>
+
+          <div class="apod-grid">
+            <div>
+              <div id="apod-image-container" class="apod-media">
+                <div id="apod-loading" class="apod-loading hidden">
+                  <i class="fas fa-spinner fa-spin"></i>
+                  <p>Loading image...</p>
+                </div>
+                <img id="apod-image" src="./images/placeholder.webp" alt="Astronomy Picture of the Day" />
+                <div id="apod-overlay" class="apod-overlay">
+                  <div class="apod-overlay__actions">
+                    <button id="apod-fullres-btn" class="btn">
+                      <i class="fas fa-expand"></i>View Full Resolution
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="card">
+                <h3 id="apod-title" class="apod-title">—</h3>
+                <div class="apod-meta">
+                  <span id="apod-date-detail"><i class="far fa-calendar"></i>—</span>
+                </div>
+                <p id="apod-explanation" class="apod-text"></p>
+                <div id="apod-copyright" class="apod-copyright"></div>
+              </div>
+
+              <div class="card">
+                <h4 class="card__title"><i class="fas fa-info-circle text-blue"></i>Image Details</h4>
+                <div class="rows">
+                  <div class="row"><span>Date</span><span id="apod-date-info">—</span></div>
+                  <div class="row"><span>Media Type</span><span id="apod-media-type">—</span></div>
+                  <div class="row"><span>Source</span><span>NASA APOD</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- 2) LAUNCHES ---------- -->
+      <section id="launches" data-section="launches" class="app-section hidden">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Upcoming Launches</h2>
+              <p class="section-sub">Real-time tracking of the next missions to space</p>
+            </div>
+          </div>
+
+          <div id="featured-launch" class="featured-launch"></div>
+
+          <h3 class="subheading">All Upcoming Launches</h3>
+          <div id="launches-grid" class="launch-grid"></div>
+        </div>
+      </section>
+
+      <!-- ---------- 3) PLANETS ---------- -->
+      <section id="planets" data-section="planets" class="app-section hidden">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Explore Our Solar System</h2>
+              <p class="section-sub">Discover the planets, moons, and celestial bodies in our cosmic neighborhood</p>
+            </div>
+          </div>
+
+          <div id="planets-grid" class="planets-grid"></div>
+
+          <div class="planet-layout">
+            <!-- Main details -->
+            <div class="card planet-main">
+              <div class="planet-main__top">
+                <div class="planet-image">
+                  <img id="planet-detail-image" src="./images/earth.png" alt="Planet" />
+                </div>
+                <div class="planet-info">
+                  <div class="planet-info__head">
+                    <h3 id="planet-detail-name" class="planet-name">Earth</h3>
+                    <button class="icon-btn" aria-label="Favorite"><i class="far fa-heart"></i></button>
+                  </div>
+                  <p id="planet-detail-description" class="planet-desc"></p>
+                </div>
+              </div>
+
+              <div class="stat-grid">
+                <div class="stat">
+                  <p class="stat__label"><i class="fas fa-ruler"></i>Semimajor Axis</p>
+                  <p id="planet-distance" class="stat__value">—</p>
+                </div>
+                <div class="stat">
+                  <p class="stat__label"><i class="fas fa-circle"></i>Mean Radius</p>
+                  <p id="planet-radius" class="stat__value">—</p>
+                </div>
+                <div class="stat">
+                  <p class="stat__label"><i class="fas fa-weight"></i>Mass</p>
+                  <p id="planet-mass" class="stat__value">—</p>
+                </div>
+                <div class="stat">
+                  <p class="stat__label"><i class="fas fa-compress"></i>Density</p>
+                  <p id="planet-density" class="stat__value">—</p>
+                </div>
+                <div class="stat">
+                  <p class="stat__label"><i class="fas fa-sync-alt"></i>Orbital Period</p>
+                  <p id="planet-orbital-period" class="stat__value">—</p>
+                </div>
+                <div class="stat">
+                  <p class="stat__label"><i class="fas fa-redo"></i>Rotation Period</p>
+                  <p id="planet-rotation" class="stat__value">—</p>
+                </div>
+                <div class="stat">
+                  <p class="stat__label"><i class="fas fa-moon"></i>Moons</p>
+                  <p id="planet-moons" class="stat__value">—</p>
+                </div>
+                <div class="stat">
+                  <p class="stat__label"><i class="fas fa-arrows-alt-v"></i>Gravity</p>
+                  <p id="planet-gravity" class="stat__value">—</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Side cards -->
+            <div class="stack">
+              <div class="card">
+                <h4 class="card__title"><i class="fas fa-user-astronaut text-purple"></i>Discovery Info</h4>
+                <div class="rows rows--divided">
+                  <div class="row"><span>Discovered By</span><span id="planet-discoverer">—</span></div>
+                  <div class="row"><span>Discovery Date</span><span id="planet-discovery-date">—</span></div>
+                  <div class="row"><span>Body Type</span><span id="planet-body-type">—</span></div>
+                  <div class="row"><span>Volume</span><span id="planet-volume">—</span></div>
+                </div>
+              </div>
+
+              <div class="card">
+                <h4 class="card__title"><i class="fas fa-lightbulb text-yellow"></i>Quick Facts</h4>
+                <ul id="planet-facts" class="facts"></ul>
+              </div>
+
+              <div class="card">
+                <h4 class="card__title"><i class="fas fa-satellite text-blue"></i>Orbital Characteristics</h4>
+                <div class="rows rows--divided">
+                  <div class="row"><span>Perihelion</span><span id="planet-perihelion">—</span></div>
+                  <div class="row"><span>Aphelion</span><span id="planet-aphelion">—</span></div>
+                  <div class="row"><span>Eccentricity</span><span id="planet-eccentricity">—</span></div>
+                  <div class="row"><span>Inclination</span><span id="planet-inclination">—</span></div>
+                  <div class="row"><span>Axial Tilt</span><span id="planet-axial-tilt">—</span></div>
+                  <div class="row"><span>Avg Temperature</span><span id="planet-temp">—</span></div>
+                  <div class="row"><span>Escape Velocity</span><span id="planet-escape">—</span></div>
+                </div>
+              </div>
+
+              <button class="btn btn--primary btn--block">
+                <i class="fas fa-book"></i>Learn More
+              </button>
+            </div>
+          </div>
+
+          <!-- Comparison table -->
+          <div class="table-section">
+            <h2 class="section-title" style="margin-bottom: 1rem">Planet Comparison</h2>
+            <div class="table-wrap">
+              <div class="table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th class="sticky-col">Planet</th>
+                      <th>Distance (AU)</th>
+                      <th>Diameter (km)</th>
+                      <th>Mass (Earth=1)</th>
+                      <th>Orbital Period</th>
+                      <th>Moons</th>
+                      <th>Type</th>
+                    </tr>
+                  </thead>
+                  <tbody id="planet-comparison-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="./js/index.js"></script>
+  </body>
+</html>
